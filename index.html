@@ -25,6 +25,10 @@
     <label id="attest" hidden><input id="confirmed" type="checkbox">我已向店主核对所有列价、单位及供应情况</label>
     <div id="warning" role="alert"></div>
     <div class="control"><button class="primary" type="submit">更新整套物料</button><button type="button" data-act="reset">还原示例</button></div>
+    <div class="control" id="draftControls" hidden>
+      <button type="button" data-act="saveDraft">保存本机草稿</button>
+      <button type="button" data-act="loadDraft">读取上次草稿</button>
+    </div>
     <div class="notice" id="audit" aria-live="polite"></div>
    </form>
    <div id="menuGallery"></div>

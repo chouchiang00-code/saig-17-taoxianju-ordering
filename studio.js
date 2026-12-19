@@ -8,6 +8,12 @@ const intro={
  facts:['印前核对　/　04','九张画稿，逐张查标识','按当前状态检查成图内的文字标识。点任意图放大核对，打印前再看尺寸和色彩。']
 };
 let current=S.data(),tab='posters',working=false,pending=false,tm;
+let reference=S.data();
+async function prices(options){
+ const response=await fetch('/api/prices',{...options,signal:AbortSignal.timeout(5000)});
+ if(!response.ok)throw Error('请检查本机画报服务。');
+ return response.json();
+}
 const message=(s,sticky=false)=>{clearTimeout(tm);const m=$('#message');m.hidden=false;m.textContent=s;if(!sticky)tm=setTimeout(()=>m.hidden=true,4600)};
 $('#symbol').innerHTML='<svg viewBox="0 0 160 110">'+Art.oval(80,55,79,50,Art.red)+Art.g(Art.at(80,55,.8),Art.carp(Art.paper,Art.red))+'</svg>';
 function button(act,label,i=-1,primary=false){
@@ -103,8 +109,19 @@ function detail(i){
 async function action(act,i){
  if(act==='close')return $('#view').close();
  if(act==='goEdit')return paint('menu');
- if(act==='reset'){sync(S.data());return}
+ if(act==='reset'){sync(reference);return}
  if(pending){paint('menu');$('#warning').textContent='当前有未应用的编辑。请先更新或还原示例。';$('#warning').scrollIntoView({block:'center'});return}
+ if(act==='saveDraft'){
+   if(current.mode==='hide')return message('无价稿不会写入金额，原有草稿保持不变。');
+   await prices({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(current.prices)});
+   return message('已保存本机草稿。读取时按试算价显示。');
+ }
+ if(act==='loadDraft'){
+   const before=current,{draft}=await prices();
+   if(!draft)return message('还没有保存过本机草稿。');
+   if(pending||current!==before)return message('当前稿已变化，请重新读取。');
+   sync(draft);return message('已读取上次草稿，请重新核对价格。');
+ }
  if(act==='view'||act==='combined')return detail(act==='combined'?-1:i);
  if(act==='copy'){
   const box=$('#caption');box.focus();box.select();let ok=false;
@@ -135,3 +152,10 @@ document.addEventListener('click',e=>{
 });
 fields();paint('posters');
 $('#audit').textContent='仅在本机编辑。下方将列出本次受影响的物料。';
+if(location.protocol==='http:'&&location.hostname==='127.0.0.1'){
+ prices().then(({ref})=>{
+   reference=S.check(ref);$('#draftControls').hidden=false;
+   intro.menu[2]='改价后先更新整套物料，再按需保存本机草稿。每次保存会替换上次草稿。';
+   if(tab==='menu')$('#sub').textContent=intro.menu[2];
+ }).catch(()=>message('无法读取本机价格库，请先导出稿件。'));
+}
