@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><title>过早画报 · 陶仙居</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<header><div class="frame bar">
+ <div class="brand"><span id="symbol"></span><span>陶仙居</span><small>过早画报</small></div>
+ <nav aria-label="物料"><button data-tab="posters" aria-current="page">门店海报</button><button data-tab="menu">菜单改价</button><button data-tab="posts">小红书图文</button><button data-tab="facts">印前核对</button></nav>
+ <button data-act="bundle" class="primary" id="export">导出整套 ↓</button>
+</div></header>
+<main class="frame">
+ <div class="intro"><div><span id="eyebrow"></span><h1 id="heading"></h1><p id="sub"></p></div><button class="chip" data-act="goEdit" id="mode"></button></div>
+ <section id="posters"><div class="posterGrid" id="posterGallery"></div></section>
+ <section id="menu" hidden>
+  <div class="menuLayout">
+   <form id="editor">
+    <h2>这次怎么标价？</h2>
+    <div class="radio" id="choose">
+     <label><input name="mode" type="radio" value="ref">历史参考</label><label><input name="mode" type="radio" value="draft">改价试算</label><label><input name="mode" type="radio" value="hide">隐藏价格</label><label><input name="mode" type="radio" value="store">核对后使用</label>
+    </div>
+    <p id="priceHint"></p><div id="prices"></div>
+    <label id="attest" hidden><input id="confirmed" type="checkbox">我已向店主核对所有列价、单位及供应情况</label>
+    <div id="warning" role="alert"></div>
+    <div class="control"><button class="primary" type="submit">更新整套物料</button><button type="button" data-act="reset">还原示例</button></div>
+    <div class="notice" id="audit" aria-live="polite"></div>
+   </form>
+   <div id="menuGallery"></div>
+  </div>
+ </section>
+ <section id="posts" hidden>
+  <div class="tools"><button class="primary" data-act="postsZip">导出六张图与配文 ↓</button><button data-act="combined">整组发布文案</button></div>
+  <div id="postGallery"></div>
+ </section>
+ <section id="facts" hidden>
+  <div id="sourceList"></div>
+  <div class="verify">
+   <article><h2>印刷交接</h2>
+    <p>画稿按成品尺寸绘制。A2 竖版 420 × 594 mm，菜单 A3 竖版 297 × 420 mm。可选每边 3 mm 出血，底色延伸至边缘。默认 RGB，印前请让印店按纸张和设备打样。</p>
+    <p>请用当前画稿的「打印 / PDF」，选原始比例，关闭页眉页脚，保留背景图形。门店正式发布前请确认菜品、单位与价格。</p>
+
+   </article>
+   <article><h2>事实与示意</h2>
+    <p>菜品与开店年份取自参赛者提供的老店调研。18 元与 12 元是 2024 年报道中的参考价。其余菜品不预填金额。没有直接走访、营业时间或分店承诺。</p>
+    <p>所有插画均为 AI 生成的原创矢量图。门楼为想象，份量为示意。未使用报道配图、真人肖像或顾客评论。每张输出稿下方保留 AI 标识。</p>
+
+   </article>
+  </div>
+ </section>
+ <footer><span>陶仙居　·　汉口过早手帖</span><span>本机编辑，不上传。刷新前请导出稿件。</span><a href="README.md">使用说明 ↗</a></footer>
+</main>
+<dialog id="view"><div class="modalBar"><b id="modalTitle"></b><button data-act="close" aria-label="关闭预览">关闭 ×</button></div><div id="body"></div></dialog>
+<div id="message" role="status" hidden></div>
+<script src="art.js"></script><script src="series.js"></script>
+<script src="export.js"></script><script src="studio.js"></script>
+</body></html>
