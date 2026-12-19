@@ -1,6 +1,7 @@
 'use strict';
 const path=require('node:path'),fs=require('node:fs'),http=require('node:http'),{randomUUID}=require('node:crypto'),{spawn}=require('node:child_process');
 const {execFile}=require('node:child_process'),os=require('node:os');
+const databaseId=folder=>require('node:crypto').createHash('sha256').update(path.resolve(folder)).digest('hex').slice(0,24);
 const {Book}=require('./ledger'),{check,estimate}=require('./plan'),{recognize}=require('./asr');
 const pageDir=path.join(__dirname,'public'),assets={'/':'index.html','/app.js':'app.js','/style.css':'style.css','/audio.js':'audio.js','/mark.svg':'mark.svg','/poster.svg':'poster.svg'};
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'};
@@ -32,7 +33,7 @@ async function start({dir,port=0,link=process.env.TAO_LINK_DIR}={}){
    const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(cookie+'='))?.slice(cookie.length+1),session=sessions.get(token);
    const owner=token&&session?.until>Date.now()?session.name:book.active;
    if(token&&session&&session.until<=Date.now())sessions.delete(token);
-   if(key==='/api/health')return send({ok:true,service:'tao18',version:'1.0',linked:book.bus.enabled});
+   if(key==='/api/health')return send({ok:true,service:'tao18',version:'1.0',linked:book.bus.enabled,store:databaseId(folder)});
    if(key==='/api/state'){
     const s=book.state(owner,url.searchParams.get('day'),Number(url.searchParams.get('span')||1));
     return send({ok:true,...s});
@@ -68,18 +69,22 @@ async function start({dir,port=0,link=process.env.TAO_LINK_DIR}={}){
 }
 if(require.main===module){
  const args=process.argv.slice(2),opt=(k,d)=>args.includes(k)?args[args.indexOf(k)+1]:d;
- const port=Number(opt('--port',9238)),dir=opt('--data',undefined);
+ const dir=opt('--data',undefined);
+ function launch(port){
  const url='http://127.0.0.1:'+port+'/';
  function open(){if(args.includes('--open')&&process.platform==='win32')spawn(process.env.ComSpec,['/d','/c','start','',url],{windowsHide:true,stdio:'ignore'}).unref()}
  start({port,dir}).then(app=>{
   console.log('陶仙居 · 语音记账与备料建议   '+url+'\n'+(process.env.TAO_LINK_DIR?'联动演示':'独立演示')+'   按 Ctrl+C 关闭服务。');open();
   process.once('SIGINT',async()=>{await app.close()});
  }).catch(async e=>{
-  if(e.code==='EADDRINUSE'){
-   try{const s=await (await fetch(url+'api/health',{signal:AbortSignal.timeout(1800)})).json();if(s.service==='tao18'&&s.linked===Boolean(process.env.TAO_LINK_DIR)&&!dir&&!s.linked){console.log('正在复用现有服务 '+url);open();return}}catch{}
-   console.error('端口被占用，请关闭重复服务或在命令行使用 --port 9338。');
+  if(['EADDRINUSE','EACCES'].includes(e.code)){
+   try{const s=await (await fetch(url+'api/health',{redirect:'error',signal:AbortSignal.timeout(1800)})).json();if(s.service==='tao18'&&!s.linked&&!process.env.TAO_LINK_DIR&&s.store===databaseId(dir||path.join(__dirname,'.local'))){console.log('正在复用现有服务 '+url);open();return}}catch{}
+   if(!args.includes('--port')&&port<65400)return launch(port===9338?9538:port+100);
+   console.error('指定端口不可用，请用 --port 选择另一端口。');
   }else console.error('启动失败，请检查 Node.js 24 和当前目录写入权限。',e.message);
   process.exitCode=1;
  });
+ }
+ launch(Number(opt('--port',9238)));
 }
 module.exports={start};
