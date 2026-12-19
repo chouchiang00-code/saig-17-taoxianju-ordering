@@ -1,5 +1,7 @@
 # SAIG #17 · 陶仙居扫码点单
 
+[SQLite 数据库版启动与数据说明](DATABASE.md)
+
 顾客选餐、核价后提交，后厨按取餐号接单，店主可维护菜单、标记售罄并模拟全额退款。问答在本机按菜名、别名、预算和供应状态匹配。
 
 ## 同一仓库的其他订单
@@ -13,6 +15,8 @@
 | #20 门店海报和图文 | [查看分支](https://github.com/chouchiang00-code/saig-17-taoxianju-ordering/tree/order-20-poster) | [下载 ZIP](https://github.com/chouchiang00-code/saig-17-taoxianju-ordering/archive/refs/heads/order-20-poster.zip) |
 
 ## 启动
+
+顾客端与店主端默认使用 9137 与 9237。冲突时两个端口一起切换至 9537 与 9637，之后每次加 200。二维码使用实际顾客端地址。以启动窗口显示的网址为准。
 
 准备 Node.js 24，在仓库根目录运行 `node server.js`。无需安装 npm 包。
 

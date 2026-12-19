@@ -95,15 +95,19 @@ function open(url){
 }
 async function main(){
  const argv=process.argv.slice(2),option=(key,value)=>argv.includes(key)?argv[argv.indexOf(key)+1]:value;
- const port=Number(option('--port',9137)),ownerPort=Number(option('--owner-port',9237)),lan=argv.includes('--lan');
+ let port=Number(option('--port',9137)),ownerPort=Number(option('--owner-port',9237));
+ const lan=argv.includes('--lan'),auto=!argv.includes('--port')&&!argv.includes('--owner-port');
  if(![port,ownerPort].every(p=>Number.isInteger(p)&&p>0&&p<65536)||port===ownerPort)throw Error('请指定两个不同的有效端口。');
- const home='http://'+loop+':'+ownerPort+'/',shop='http://'+loop+':'+port+'/';
  let app;
- try{app=await start({port,ownerPort,lan,dir:option('--data',undefined)})}
- catch(e){
-  if(e.code!=='EADDRINUSE')throw e;
-  throw Error('端口已被使用。若已启动请回到原窗口。切换扫码模式前请先关闭原服务，或指定另一对端口。');
+ while(!app){
+  try{app=await start({port,ownerPort,lan,dir:option('--data',undefined)})}
+  catch(e){
+   if(!auto||!['EADDRINUSE','EACCES'].includes(e.code)||ownerPort>65335)throw e;
+   // 9337 和 9437 专供三题联动。两个端口一起切换，扫码地址随顾客端更新。
+   port=port===9137?9537:port+200;ownerPort=port+100;
+  }
  }
+ const home='http://'+loop+':'+app.ownerPort+'/',shop='http://'+loop+':'+app.port+'/';
  console.log(['陶仙居 · 扫码点单  #17','店主  '+home,'后厨  '+home+'kitchen','顾客  '+shop,...app.ips.map(ip=>'同网扫码  http://'+ip+':'+port+'/s'),'保留本窗口。Ctrl+C 关闭服务。'].join('\n'));
  open(home);process.once('SIGINT',()=>app.close());process.once('SIGTERM',()=>app.close());
 }
