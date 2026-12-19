@@ -2,6 +2,16 @@
 
 顾客选餐、核价后提交，后厨按取餐号接单，店主可维护菜单、标记售罄并模拟全额退款。问答在本机按菜名、别名、预算和供应状态匹配。
 
+## 同一仓库的其他订单
+
+每单都有独立分支、启动说明和源码包。下表中的下载链接只包含对应订单。
+
+| 订单 | 源码 | 下载 |
+| --- | --- | --- |
+| #18 语音记账与备料 | [查看分支](https://github.com/chouchiang00-code/saig-17-taoxianju-ordering/tree/order-18-ledger) | [下载 ZIP](https://github.com/chouchiang00-code/saig-17-taoxianju-ordering/archive/refs/heads/order-18-ledger.zip) |
+| #19 评价回复助手 | [查看分支](https://github.com/chouchiang00-code/saig-17-taoxianju-ordering/tree/order-19-replies) | [下载 ZIP](https://github.com/chouchiang00-code/saig-17-taoxianju-ordering/archive/refs/heads/order-19-replies.zip) |
+| #20 门店海报和图文 | [查看分支](https://github.com/chouchiang00-code/saig-17-taoxianju-ordering/tree/order-20-poster) | [下载 ZIP](https://github.com/chouchiang00-code/saig-17-taoxianju-ordering/archive/refs/heads/order-20-poster.zip) |
+
 ## 启动
 
 准备 Node.js 24，在仓库根目录运行 `node server.js`。无需安装 npm 包。
