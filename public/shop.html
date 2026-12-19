@@ -3,15 +3,15 @@
 <title>陶仙居 · 今天过早</title><link rel="stylesheet" href="/base.css">
 <script src="/common.js" defer></script><script src="/food.js" defer></script><script src="/shop.js" defer></script></head>
 <body class="shop">
-<header><div class="wrap between"><div id="brand"></div><div class="row"><button class="soft" data-do="large" id="large" aria-pressed="false">大字点单</button><button data-do="history" class="link">小票</button></div></div></header>
+<header><div class="wrap between"><div id="brand"></div><div class="row"><button class="soft" data-do="large" id="large" aria-pressed="false">大字点单</button><button data-do="history" class="link" id="receiptLink">小票</button></div></div></header>
 <main class="wrap">
 <div id="network" class="alert between" hidden>暂时连不上店里 <button data-do="retry">重试</button></div>
 <section id="status" aria-live="polite" hidden></section>
 <div class="shopLayout">
  <div>
   <section class="hero">
-   <div class="intro"><div class="over">武汉过早　·　示例菜单</div><h1>今天吃点么事？</h1><p>选好就下单，取餐看号码。</p><button data-do="guide" id="guideOpen">问菜单，找推荐</button></div>
-   <div id="art"></div>
+   <div class="intro"><div class="over">武汉过早　·　示例菜单</div><h1>今天吃点么事？</h1><button data-do="guide" id="guideOpen">问菜单，找推荐</button></div>
+   <div id="art" aria-hidden="true"></div>
   </section>
   <div class="between strip"><h2>今日菜单</h2><div class="modes" id="modes"></div></div>
   <nav id="tabs" aria-label="分类"></nav>

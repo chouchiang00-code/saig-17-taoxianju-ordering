@@ -19,7 +19,7 @@ function renderList(){
  if(!options.includes(category))category='全部';
  $('#tabs').innerHTML=options.map(x=>`<button data-do="kind" aria-pressed="${category===x}" data-kind="${x}">${x}</button>`).join('');
  $('#list').innerHTML=active.filter(i=>category==='全部'||(kinds[i.id]||'其他')===category).map(i=>
-  `<article class="dish ${on(i)?'':'out'}" data-key="${h(i.id)}"><div class="thumb ${h(i.id)}">${foodById.get(i.id)||icon('bowl')}</div><div class="dishName">
+  `<article class="dish ${on(i)?'':'out'} ${line(i.id)?'chosen':''}" data-key="${h(i.id)}"><div class="thumb ${h(i.id)}">${foodById.get(i.id)||icon('bowl')}</div><div class="dishName">
     <h3>${h(i.label)}</h3><p>${h(i.note||'具体做法请问店主')}</p>
     ${i.statusLabel||i.supplier||i.stock!=null||!on(i)?`<p class="pill">${h(labelFor(i))}${i.supplier?' · '+h(i.supplier):''}</p>`:''}
     ${i.statusNote?`<p>${h(i.statusNote)}</p>`:''}
@@ -49,7 +49,7 @@ function renderBasket(){
  $('#basket').innerHTML=`<section class="box bill"><div class="between"><h2>${icon('bag')}已选 · ${count()}</h2>${cart.length?'<button class="link" data-do="clear">清空</button>':''}</div>${bagLines()||'<p class="empty">点菜名旁的加号，把想吃的放进来。</p>'}
  <div class="between summary"><span>${mode}合计</span><strong>${money(total())}</strong></div>
  <button class="main full" data-do="review" ${cart.length?'':'disabled'}>${dirty?'核对变动':cart.length?'核对订单':'先选一道菜'}${icon('arrow')}</button></section>`;
- $('#bottom').innerHTML=`<div class="between"><span><strong>${money(total())}</strong><small>　${count()} 件 · ${mode}</small></span><button data-do="review" ${cart.length?'':'disabled'}>${dirty?'核对变动':cart.length?'核对订单':'请先选菜'}${icon('arrow')}</button></div>`;
+ $('#bottom').innerHTML=`<div class="between"><div class="basketAmount">${icon('bag')}<span><strong>${money(total())}</strong><small>${count()} 件 · ${mode}</small></span></div><button data-do="review" ${cart.length?'':'disabled'}>${dirty?'核对变动':cart.length?'核对订单':'请先选菜'}${icon('arrow')}</button></div>`;
 }
 function add(items){
  if(pending)return retryLater();
@@ -121,8 +121,10 @@ async function submit(again){
 }
 function ticketBody(){
  const o=receipt;
+ const step=['new','making','paid'].indexOf(o.status);
+ const track=step<0?'':`<span class="track">${['已下单','制作中','已取餐'].map((label,index)=>`<span class="${step>=index?'filled':''}">${label}</span>`).join('')}</span>`;
  return `<div class="ticketTop"><div><small>取餐号　·　${o.mode}</small><h2>${o.num}</h2></div><div><b>${o.status==='new'?o.seen?'后厨已收到':'等待后厨回执':stageName[o.status]}</b>
- <p>${clock(o.at)} · ${money(o.total)}</p></div></div>`;
+ <p>${clock(o.at)} · ${money(o.total)}</p></div></div>${track}`;
 }
 function drawTicket(){
  $('#status').hidden=!receipt;
@@ -219,8 +221,12 @@ listen(async(action,b)=>{
 $('#dlg').addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 $('#dlg').addEventListener('close',()=>window.speechSynthesis?.cancel());
 brand('扫码点单');
+$('#receiptLink').insertAdjacentHTML('afterbegin',icon('note'));
 $('#guideOpen').insertAdjacentHTML('afterbegin',icon('talk'));
-$('#art').innerHTML=food('roe');
+$('#art').innerHTML=`<div class="steam">
+ <svg viewBox="0 0 100 50" fill="none" stroke="#ffda88" stroke-width="2.4" stroke-linecap="round">
+  <path d="M22 41C4 22 32 23 20 8M43 47C25 25 58 24 43 3M65 41C49 26 75 23 65 12"/>
+ </svg></div>${foodById.get('roe')}<div class="sideDish">${foodById.get('fish')}</div>`;
 large(!!keep('large'));
 refresh().then(()=>{if(pending&&data)retryLater()});
 setInterval(refresh,850);
