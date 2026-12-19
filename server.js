@@ -99,7 +99,13 @@ function start({port=0,dir=path.resolve(__dirname,'.local')}={}){
  });
 }
 module.exports={start};
-if(require.main===module)start({port:Number(process.env.TAO19_PORT||9239),dir:process.env.TAO19_DATA||undefined}).then(app=>{
+async function launch(){
+ for(let port=Number(process.env.TAO19_PORT||9239);;port+=100){
+  try{return await start({port,dir:process.env.TAO19_DATA||undefined})}
+  catch(e){if(process.env.TAO19_PORT||!['EADDRINUSE','EACCES'].includes(e.code)||port>=65400)throw e}
+ }
+}
+if(require.main===module)launch().then(app=>{
  const url='http://127.0.0.1:'+app.port+'/';console.log('陶仙居 · 口碑簿  '+url+'   关闭请按 Ctrl+C');
  if(process.argv.includes('--open')&&process.env.TAO19_NO_OPEN!=='1')require('node:child_process').spawn('explorer.exe',[url],{windowsHide:true,stdio:'ignore'}).on('error',()=>console.log('请手动打开上面的网址'));
  process.on('SIGINT',()=>app.close());
